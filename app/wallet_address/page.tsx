@@ -405,7 +405,7 @@ const fetchTransactionData = async (address: string, updateSearched = false, par
   setError(null)
 
   try {
-    const response = await fetch(`/api/transactions?address=${encodeURIComponent(address)}`);
+    const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${encodeURIComponent(address)}`);
     const data = await response.json()
 
     if (data && data.transactions && Array.isArray(data.transactions)) {
