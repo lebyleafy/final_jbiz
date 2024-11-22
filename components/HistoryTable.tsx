@@ -34,7 +34,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const fetchTransactions = useCallback(async (page: number) => {
     try {
       setIsLoading(true);
-      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}&page=${page}`);
+      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}&page=${page}&sort=desc`);
       const data = await response.json();
       if (data.success) {
         setTransactions(data.transactions);
@@ -171,7 +171,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     if (!method) return 'Unknown';
     const knownMethods = ['Transfer', 'Execute', 'Approve', 'Swap', 'Mint', 'Burn'];
     const simplifiedMethod = method.split('(')[0].trim();
-    return knownMethods.find(m => m.toLowerCase() === simplifiedMethod.toLowerCase()) || 'Other';
+    return knownMethods.find(m => simplifiedMethod.toLowerCase().includes(m.toLowerCase())) || 'Other';
   };
 
   const formatAmount = (amount: number | null): string => {
@@ -447,5 +447,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
+
 
 
