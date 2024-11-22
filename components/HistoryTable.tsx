@@ -10,7 +10,7 @@ import { toast } from "@/components/ui/use-toast"
 type Transaction = {
   from: string
   to: string
-  amount: number
+  amount: number | string | undefined
   timestamp: number
   hash?: string
   block?: string
@@ -36,7 +36,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
       const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}`);
       const data = await response.json();
       if (data.success) {
-        console.log('Fetched transactions:', data.transactions); // Added console log
+        console.log('Raw transaction data:', data.transactions);
         setTransactions(data.transactions);
         setTotalPages(Math.ceil(data.transactions.length / 50));
       } else {
@@ -124,7 +124,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
           formatTimestamp(tx.timestamp),
           tx.from,
           tx.to,
-          formatAmount(tx.amount.toString()),
+          formatAmount(tx.amount),
           tx.fee,
         ].join(',')
       )
@@ -169,6 +169,18 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const simplifyMethodName = (method: string) => {
     const match = method.match(/^([^(]+)/);
     return match ? match[1] : method;
+  };
+
+  const formatAmount = (amount: number | string | undefined): string => {
+    if (amount === undefined || amount === null) return '0 ETH';
+    const value = typeof amount === 'string' ? parseFloat(amount) : amount;
+    return `${value.toFixed(6)} ETH`;
+  };
+
+  const formatFee = (fee: string | undefined): string => {
+    if (!fee) return '0';
+    const value = parseFloat(fee);
+    return value.toFixed(6);
   };
 
   return (
@@ -328,8 +340,8 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                         </Button>
                       </div>
                     </TableCell>
-                    <TableCell>{formatAmount(tx.amount.toString())}</TableCell>
-                    <TableCell>{formatFee(tx.fee || '0')}</TableCell>
+                    <TableCell>{formatAmount(tx.amount)}</TableCell>
+                    <TableCell>{formatFee(tx.fee)}</TableCell>
                   </TableRow>
                 ))
               )}
@@ -399,16 +411,4 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
-
-const formatAmount = (amount: string) => {
-  if (!amount) return '0 ETH';
-  const value = parseFloat(amount);
-  return `${value.toFixed(6)} ETH`;
-};
-
-const formatFee = (fee: string) => {
-  if (!fee) return '0';
-  const value = parseFloat(fee);
-  return value.toFixed(6);
-};
 
