@@ -38,7 +38,9 @@ export default function HistoryTable({ address }: HistoryTableProps) {
       const data = await response.json();
       if (data.success) {
         setTransactions(data.transactions);
-        setTotalPages(Math.ceil(data.total / 50)); // Assuming 50 items per page
+        // Ensure we're setting a valid number for total pages
+        const total = data.total || 0;
+        setTotalPages(Math.max(1, Math.ceil(total / 50))); // Assuming 50 items per page, minimum 1 page
       } else {
         toast({
           title: "Error fetching transactions",
@@ -166,7 +168,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const simplifyMethodName = (method: string | undefined) => {
+  const simplifyMethodName = (method: string | undefined): string => {
     if (!method) return 'Unknown';
     const knownMethods = ['Transfer', 'Execute', 'Approve', 'Swap', 'Mint', 'Burn'];
     const simplifiedMethod = method.split('(')[0].trim();
@@ -220,7 +222,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
               onClick={() => {
-                const newPage = currentPage - 1;
+                const newPage = Math.max(1, currentPage - 1);
                 setCurrentPage(newPage);
                 fetchTransactions(newPage);
               }}
@@ -236,7 +238,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
               onClick={() => {
-                const newPage = currentPage + 1;
+                const newPage = Math.min(totalPages, currentPage + 1);
                 setCurrentPage(newPage);
                 fetchTransactions(newPage);
               }}
@@ -390,7 +392,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
               onClick={() => {
-                const newPage = currentPage - 1;
+                const newPage = Math.max(1, currentPage - 1);
                 setCurrentPage(newPage);
                 fetchTransactions(newPage);
               }}
@@ -406,7 +408,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
               onClick={() => {
-                const newPage = currentPage + 1;
+                const newPage = Math.min(totalPages, currentPage + 1);
                 setCurrentPage(newPage);
                 fetchTransactions(newPage);
               }}
@@ -446,5 +448,3 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
-
-
