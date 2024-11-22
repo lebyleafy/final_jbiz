@@ -166,9 +166,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const simplifyMethodName = (method: string) => {
+  const simplifyMethodName = (method: string | undefined) => {
+    if (!method) return 'Unknown';
     const match = method.match(/^([^(]+)/);
-    return match ? match[1] : method;
+    return match ? match[1].trim() : method;
   };
 
   const formatAmount = (amount: number | null): string => {
@@ -312,15 +313,15 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                     </TableCell>
                     <TableCell>
                       <button
-                        onClick={() => handleMethodClick(tx.method || 'transfer')}
+                        onClick={() => handleMethodClick(tx.method || '')}
                         className={`px-3 py-1 rounded-full text-base font-medium w-25 h-10 flex items-center justify-center ${
                           selectedMethod === tx.method
                             ? 'bg-purple-100 text-[#F5B069] border-2 border-[#F5B069]'
                             : 'bg-gray-100 text-gray-800 border border-gray-300'
                         }`}
-                        title={tx.method || 'transfer'}
+                        title={tx.method || 'Unknown'}
                       >
-                        {simplifyMethodName(tx.method || 'transfer')}
+                        {simplifyMethodName(tx.method || 'Unknown')}
                       </button>
                     </TableCell>
                     <TableCell>{tx.block}</TableCell>
