@@ -31,14 +31,14 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchTransactions = useCallback(async () => {
+  const fetchTransactions = useCallback(async (page: number) => {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/transactions?address=${address}`);
+      const response = await fetch(`/api/transactions?address=${address}&page=${page}`);
       const data = await response.json();
       if (data.success) {
         setTransactions(data.transactions);
-        setTotalPages(Math.ceil(data.transactions.length / 50));
+        setTotalPages(Math.ceil(data.total / 50)); // Assuming 50 items per page
       } else {
         toast({
           title: "Error fetching transactions",
@@ -59,8 +59,8 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   }, [address]);
 
   useEffect(() => {
-    fetchTransactions();
-  }, [fetchTransactions]);
+    fetchTransactions(currentPage);
+  }, [fetchTransactions, currentPage]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -205,7 +205,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="sm"
               className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(1)}
+              onClick={() => {
+                setCurrentPage(1);
+                fetchTransactions(1);
+              }}
               disabled={currentPage === 1}
             >
               First
@@ -214,7 +217,11 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(currentPage - 1)}
+              onClick={() => {
+                const newPage = currentPage - 1;
+                setCurrentPage(newPage);
+                fetchTransactions(newPage);
+              }}
               disabled={currentPage === 1}
             >
               <ChevronLeft size={16} />
@@ -226,7 +233,11 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(currentPage + 1)}
+              onClick={() => {
+                const newPage = currentPage + 1;
+                setCurrentPage(newPage);
+                fetchTransactions(newPage);
+              }}
               disabled={currentPage === totalPages}
             >
               <ChevronRight size={16} />
@@ -235,7 +246,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="sm"
               className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(totalPages)}
+              onClick={() => {
+                setCurrentPage(totalPages);
+                fetchTransactions(totalPages);
+              }}
               disabled={currentPage === totalPages}
             >
               Last
@@ -361,7 +375,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="sm"
               className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(1)}
+              onClick={() => {
+                setCurrentPage(1);
+                fetchTransactions(1);
+              }}
               disabled={currentPage === 1}
             >
               First
@@ -370,7 +387,11 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(currentPage - 1)}
+              onClick={() => {
+                const newPage = currentPage - 1;
+                setCurrentPage(newPage);
+                fetchTransactions(newPage);
+              }}
               disabled={currentPage === 1}
             >
               <ChevronLeft size={16} />
@@ -382,7 +403,11 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="icon"
               className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(currentPage + 1)}
+              onClick={() => {
+                const newPage = currentPage + 1;
+                setCurrentPage(newPage);
+                fetchTransactions(newPage);
+              }}
               disabled={currentPage === totalPages}
             >
               <ChevronRight size={16} />
@@ -391,7 +416,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
               variant="outline"
               size="sm"
               className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
-              onClick={() => setCurrentPage(totalPages)}
+              onClick={() => {
+                setCurrentPage(totalPages);
+                fetchTransactions(totalPages);
+              }}
               disabled={currentPage === totalPages}
             >
               Last
