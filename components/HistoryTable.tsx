@@ -1,7 +1,7 @@
 /* eslint-disable */
 'use client'
 
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import Link from 'next/link'
@@ -11,7 +11,7 @@ import { toast } from "@/components/ui/use-toast"
 type Transaction = {
   from: string
   to: string
-  amount: number
+  amount: number | null
   timestamp: number
   hash?: string
   block?: string
@@ -30,34 +30,27 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const [totalPages, setTotalPages] = useState(1);
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
 
   const fetchTransactions = useCallback(async () => {
     try {
       setIsLoading(true);
-      setError(null);
-      const response = await fetch(`/api/transactions?address=${encodeURIComponent(address)}`);
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
+      const response = await fetch(`/api/transactions?address=${address}`);
       const data = await response.json();
       if (data.success) {
-        setTransactions(data.transactions.map((tx: any) => ({
-          ...tx,
-          amount: typeof tx.amount === 'number' ? tx.amount : parseFloat(tx.amount) || 0,
-          timestamp: typeof tx.timestamp === 'number' ? tx.timestamp : parseInt(tx.timestamp) || 0,
-        })));
+        setTransactions(data.transactions);
         setTotalPages(Math.ceil(data.transactions.length / 50));
       } else {
-        throw new Error(data.message || 'Failed to fetch transactions');
+        toast({
+          title: "Error fetching transactions",
+          description: data.message,
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error fetching transactions:', error);
-      setError(error instanceof Error ? error.message : 'An unknown error occurred');
       toast({
         title: "Error fetching transactions",
-        description: error instanceof Error ? error.message : "An unknown error occurred",
+        description: "Failed to fetch transactions.",
         variant: "destructive",
       });
     } finally {
@@ -85,6 +78,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     if (diff < 0) return "Just now";
 
     const seconds = Math.floor(diff / 1000);
+
     if (seconds < 60) return `${seconds} secs ago`;
     const minutes = Math.floor(seconds / 60);
     if (minutes < 60) return `${minutes} mins ago`;
@@ -130,7 +124,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
           formatTimestamp(tx.timestamp),
           tx.from,
           tx.to,
-          formatAmount(tx.amount.toString()),
+          formatAmount(tx.amount),
           tx.fee,
         ].join(',')
       )
@@ -168,29 +162,28 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     setSelectedMethod(method === selectedMethod ? null : method);
   };
 
-  const scrollToTop = () => {
-    containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const simplifyMethodName = (method: string) => {
     const match = method.match(/^([^(]+)/);
     return match ? match[1] : method;
   };
 
-  const formatAmount = (amount: string) => {
-    if (!amount) return '0 ETH';
-    const value = parseFloat(amount);
-    return `${value.toFixed(6)} ETH`;
+  const formatAmount = (amount: number | null): string => {
+    if (amount === null || isNaN(amount)) return '0 ETH';
+    return `${amount.toFixed(6)} ETH`;
   };
 
-  const formatFee = (fee: string) => {
+  const formatFee = (fee: string | undefined): string => {
     if (!fee) return '0';
     const value = parseFloat(fee);
-    return value.toFixed(6);
+    return isNaN(value) ? '0' : value.toFixed(6);
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-[#1C2128] text-white font-exo2 overflow-auto">
+    <div className="min-h-screen bg-[#1C2128] text-white font-exo2">
       <div className="container mx-auto p-4">
         <div className="flex flex-col md:flex-row justify-between items-center mb-4">
           <div className="mb-4 md:mb-0">
@@ -272,16 +265,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                     Loading transactions...
                   </TableCell>
                 </TableRow>
-              ) : error ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-4 bg-white text-black">
-                    Error: {error}. Please try again later.
-                  </TableCell>
-                </TableRow>
               ) : transactions.length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={9} className="text-center py-4 bg-white text-black">
-                    No transactions found for this address.
+                    No transactions found.
                   </TableCell>
                 </TableRow>
               ) : (
@@ -358,8 +345,8 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                         </Button>
                       </div>
                     </TableCell>
-                    <TableCell>{formatAmount(tx.amount.toString())}</TableCell>
-                    <TableCell>{formatFee(tx.fee || '0')}</TableCell>
+                    <TableCell>{formatAmount(tx.amount)}</TableCell>
+                    <TableCell>{formatFee(tx.fee)}</TableCell>
                   </TableRow>
                 ))
               )}
@@ -429,8 +416,3 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
-
-
-
-
-
