@@ -197,6 +197,57 @@ export default function HistoryTable({ address }: HistoryTableProps) {
             <p className="text-white">Latest {transactions.length} transactions for {truncateAddress(address)}</p>
             <p className="text-gray-400 text-sm">(Auto-updating)</p>
           </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex items-center gap-2 px-4 py-2 bg-white text-gray-900 border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={handleDownload}
+            >
+              <Download size={16} />
+              {!isMobile && "Download Data"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+            >
+              First
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              <ChevronLeft size={16} />
+            </Button>
+            <div className="flex items-center justify-center min-w-[120px] h-9 px-3 bg-white text-gray-900 border border-gray-300 rounded-md">
+              Page {currentPage} of {totalPages}
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              <ChevronRight size={16} />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+            >
+              Last
+            </Button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -317,6 +368,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
         </div>
 
         <div className="flex justify-center md:justify-between items-center mt-4 flex-wrap gap-2">
+          <br />
           <div className="flex items-center space-x-2">
             <Button
               variant="outline"
@@ -377,6 +429,8 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
+
 
 
 
