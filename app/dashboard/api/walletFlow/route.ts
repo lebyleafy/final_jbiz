@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 
 export async function GET() {
-    const apiKey = process.env.GAS_API_KEY;
+    const apiKey = 'IGVQMMEFYD8K2DK22ZTFV6WK1RH8KP98IS';
 
     if (!apiKey) {
         return NextResponse.json(
