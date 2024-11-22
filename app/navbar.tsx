@@ -16,6 +16,7 @@ const Navbar: React.FC = () => {
     e.preventDefault();
 
     if (searchInput) {
+      setIsLoading(true);
       try {
         // Gọi API để lấy và lưu transactions vào Neo4j
         const response = await fetch(
@@ -88,6 +89,7 @@ const Navbar: React.FC = () => {
               </div>
               <button
                 onClick={handleSearch}
+                disabled={isLoading}
                 aria-label="Perform search"
               >
                 <Search className="h-5 w-5 text-gray-500" />
