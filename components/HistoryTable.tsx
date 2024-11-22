@@ -38,7 +38,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
       const data = await response.json();
       if (data.success) {
         setTransactions(data.transactions);
-        // Ensure we're setting a valid number for total pages
         const total = data.total || 0;
         setTotalPages(Math.max(1, Math.ceil(total / 50))); // Assuming 50 items per page, minimum 1 page
       } else {
@@ -172,7 +171,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     if (!method) return 'Unknown';
     const knownMethods = ['Transfer', 'Execute', 'Approve', 'Swap', 'Mint', 'Burn'];
     const simplifiedMethod = method.split('(')[0].trim();
-    return knownMethods.includes(simplifiedMethod) ? simplifiedMethod : 'Other';
+    return knownMethods.find(m => m.toLowerCase() === simplifiedMethod.toLowerCase()) || 'Other';
   };
 
   const formatAmount = (amount: number | null): string => {
@@ -448,3 +447,5 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
+
