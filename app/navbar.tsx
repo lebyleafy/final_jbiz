@@ -74,6 +74,7 @@ const Navbar: React.FC = () => {
 
           {/* Search Bar (Desktop) */}
           <div className="hidden md:flex flex-1 max-w-xl ml-8">
+          <form onSubmit={handleSearch} className="relative font-quantico w-full">
             <div className="relative font-quantico w-full">
               <input
                 type="text"
@@ -87,13 +88,13 @@ const Navbar: React.FC = () => {
               <button
                 type="submit"
                 className="absolute inset-y-0 left-0 flex items-center pl-3"
-                onClick={handleSearch}
                 disabled={isLoading}
                 aria-label="Perform search"
               >
                 <Search className={`h-5 w-5 text-gray-500 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
-            </div>
+             </div>
+            </form>
           </div>
 
           {/* Mobile Menu Button */}
@@ -125,6 +126,7 @@ const Navbar: React.FC = () => {
               </Link>
             </div>
             <div className="px-2 pt-2 pb-3">
+            <form onSubmit={handleSearch} className="relative font-quantico w-full">
               <div className="relative font-quantico">
                 <input
                   type="text"
@@ -134,17 +136,16 @@ const Navbar: React.FC = () => {
                   onChange={(e) => setSearchInput(e.target.value)}
                   aria-label="Search transactions"
                 />
-                <div className="absolute inset-y-0 left-0 flex items-center pl-3">
-                  <Search className="h-5 w-5 text-gray-500" />
-                </div>
                 <button
-                  onClick={handleSearch}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3"
-                  aria-label="Perform search"
+                type="submit"
+                className="absolute inset-y-0 left-0 flex items-center pl-3"
+                disabled={isLoading}
+                aria-label="Perform search"
                 >
-                  <Search className="h-5 w-5 text-gray-500" />
+                  <Search className={`h-5 w-5 text-gray-500 ${isLoading ? 'animate-spin' : ''}`} />
                 </button>
               </div>
+            </form>
             </div>
           </div>
         )}
