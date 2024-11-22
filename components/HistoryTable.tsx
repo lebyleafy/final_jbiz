@@ -26,7 +26,9 @@ interface HistoryTableProps {
 export default function HistoryTable({ address }: HistoryTableProps) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedMethod, setSelectedMethod] = useState<string | null>(null);
   const [totalPages, setTotalPages] = useState(1);
+  const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -66,6 +68,15 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   useEffect(() => {
     fetchTransactions();
   }, [fetchTransactions]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const getRelativeTime = (timestamp: number) => {
     const now = Date.now();
@@ -107,6 +118,65 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     }
   };
 
+  const handleDownload = () => {
+    const headers = ['Transaction Hash', 'Method', 'Block', 'Age', 'From', 'To', 'Amount', 'Txn Fee'];
+    const csvContent = [
+      headers.join(','),
+      ...transactions.map(tx =>
+        [
+          tx.hash,
+          tx.method,
+          tx.block,
+          formatTimestamp(tx.timestamp),
+          tx.from,
+          tx.to,
+          formatAmount(tx.amount.toString()),
+          tx.fee,
+        ].join(',')
+      )
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    if (link.download !== undefined) {
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `${address}_transactions.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  };
+
+  const formatTimestamp = (timestamp: number): string => {
+    const date = new Date(timestamp * 1000);
+    const options: Intl.DateTimeFormatOptions = {
+      timeZone: 'Asia/Bangkok',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    };
+    return date.toLocaleString('en-GB', options).replace(',', '');
+  };
+
+  const handleMethodClick = (method: string) => {
+    setSelectedMethod(method === selectedMethod ? null : method);
+  };
+
+  const scrollToTop = () => {
+    containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const simplifyMethodName = (method: string) => {
+    const match = method.match(/^([^(]+)/);
+    return match ? match[1] : method;
+  };
+
   const formatAmount = (amount: string) => {
     if (!amount) return '0 ETH';
     const value = parseFloat(amount);
@@ -117,10 +187,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     if (!fee) return '0';
     const value = parseFloat(fee);
     return value.toFixed(6);
-  };
-
-  const scrollToTop = () => {
-    containerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -194,10 +260,15 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                     </TableCell>
                     <TableCell>
                       <button
-                        className="px-3 py-1 rounded-full text-base font-medium w-25 h-10 flex items-center justify-center bg-gray-100 text-gray-800 border border-gray-300"
+                        onClick={() => handleMethodClick(tx.method || 'transfer')}
+                        className={`px-3 py-1 rounded-full text-base font-medium w-25 h-10 flex items-center justify-center ${
+                          selectedMethod === tx.method
+                            ? 'bg-purple-100 text-[#F5B069] border-2 border-[#F5B069]'
+                            : 'bg-gray-100 text-gray-800 border border-gray-300'
+                        }`}
                         title={tx.method || 'transfer'}
                       >
-                        {tx.method || 'transfer'}
+                        {simplifyMethodName(tx.method || 'transfer')}
                       </button>
                     </TableCell>
                     <TableCell>{tx.block}</TableCell>
@@ -306,4 +377,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
+
 
