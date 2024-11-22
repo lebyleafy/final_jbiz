@@ -37,6 +37,18 @@ export default function HistoryTable({ address }: HistoryTableProps) {
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
+        data.transactions.forEach((tx: Transaction, index: number) => {
+          console.log(`Transaction ${index}:`, {
+            hash: tx.hash,
+            method: tx.method,
+            block: tx.block,
+            timestamp: tx.timestamp,
+            from: tx.from,
+            to: tx.to,
+            amount: tx.amount,
+            fee: tx.fee
+          });
+        });
         setTransactions(data.transactions);
         setTotalPages(Math.ceil(data.transactions.length / 50));
       } else {
@@ -72,6 +84,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   }, []);
 
   const getRelativeTime = (timestamp: number) => {
+    if (!timestamp) return "N/A";
     const now = Date.now();
     const diff = now - timestamp * 1000;
 
@@ -172,15 +185,15 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   };
 
   const formatAmount = (amount: number | string | undefined): string => {
-    if (amount === undefined || amount === null) return '0 ETH';
+    if (amount === undefined || amount === null) return 'N/A';
     const value = typeof amount === 'string' ? parseFloat(amount) : amount;
-    return `${value.toFixed(6)} ETH`;
+    return isNaN(value) ? 'N/A' : `${value.toFixed(6)} ETH`;
   };
 
   const formatFee = (fee: string | undefined): string => {
-    if (!fee) return '0';
+    if (!fee) return 'N/A';
     const value = parseFloat(fee);
-    return value.toFixed(6);
+    return isNaN(value) ? 'N/A' : value.toFixed(6);
   };
 
   return (
@@ -304,7 +317,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                         {simplifyMethodName(tx.method || 'transfer')}
                       </button>
                     </TableCell>
-                    <TableCell>{tx.block}</TableCell>
+                    <TableCell>{tx.block || 'N/A'}</TableCell>
                     <TableCell>{getRelativeTime(tx.timestamp)}</TableCell>
                     <TableCell className="text-blue-600">
                       <div className="flex items-center space-x-2">
