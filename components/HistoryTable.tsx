@@ -168,8 +168,9 @@ export default function HistoryTable({ address }: HistoryTableProps) {
 
   const simplifyMethodName = (method: string | undefined) => {
     if (!method) return 'Unknown';
-    const match = method.match(/^([^(]+)/);
-    return match ? match[1].trim() : method;
+    const knownMethods = ['Transfer', 'Execute', 'Approve', 'Swap', 'Mint', 'Burn'];
+    const simplifiedMethod = method.split('(')[0].trim();
+    return knownMethods.includes(simplifiedMethod) ? simplifiedMethod : 'Other';
   };
 
   const formatAmount = (amount: number | null): string => {
@@ -321,7 +322,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                         }`}
                         title={tx.method || 'Unknown'}
                       >
-                        {simplifyMethodName(tx.method || 'Unknown')}
+                        {simplifyMethodName(tx.method)}
                       </button>
                     </TableCell>
                     <TableCell>{tx.block}</TableCell>
@@ -445,3 +446,5 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
+
