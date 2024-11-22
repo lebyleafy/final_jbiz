@@ -84,15 +84,14 @@ const Navbar: React.FC = () => {
                 aria-label="Search transactions"
                 disabled={isLoading}
               />
-              <div className="absolute inset-y-0 left-0 flex items-center pl-3">
-                <Search className="h-5 w-5 text-gray-500" />
-              </div>
               <button
+                type="submit"
+                className="absolute inset-y-0 left-0 flex items-center pl-3"
                 onClick={handleSearch}
                 disabled={isLoading}
                 aria-label="Perform search"
               >
-                <Search className="h-5 w-5 text-gray-500" />
+                <Search className={`h-5 w-5 text-gray-500 ${isLoading ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
