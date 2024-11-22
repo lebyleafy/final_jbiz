@@ -9,6 +9,8 @@ const Navbar: React.FC = () => {
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [searchInput, setSearchInput] = useState("");
+ const [isLoading, setIsLoading] = useState(false);
+
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,13 +81,13 @@ const Navbar: React.FC = () => {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 aria-label="Search transactions"
+                disabled={isLoading}
               />
               <div className="absolute inset-y-0 left-0 flex items-center pl-3">
                 <Search className="h-5 w-5 text-gray-500" />
               </div>
               <button
                 onClick={handleSearch}
-                className="absolute inset-y-0 right-0 flex items-center pr-3"
                 aria-label="Perform search"
               >
                 <Search className="h-5 w-5 text-gray-500" />
