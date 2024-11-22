@@ -125,7 +125,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
           tx.from,
           tx.to,
           formatAmount(tx.amount),
-          tx.fee,
+          formatFee(tx.fee),
         ].join(',')
       )
     ].join('\n');
