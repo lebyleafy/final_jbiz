@@ -84,31 +84,29 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   }, []);
 
   const getRelativeTime = (timestamp: number) => {
-  if (!timestamp || isNaN(timestamp)) return "N/A"; // Handle invalid timestamps
-  const now = Date.now();
-  const diff = now - timestamp * 1000;
+    if (!timestamp) return "N/A";
+    const now = Date.now();
+    const diff = now - timestamp * 1000;
 
-  if (diff < 0) return "Just now";
+    if (diff < 0) return "Just now";
 
-  const seconds = Math.floor(diff / 1000);
+    const seconds = Math.floor(diff / 1000);
 
-  if (seconds < 60) return `${seconds} secs ago`;
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes} mins ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hrs ago`;
-  const days = Math.floor(hours / 24);
-  return `${days} days ago`;
-};
+    if (seconds < 60) return `${seconds} secs ago`;
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes} mins ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hrs ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} days ago`;
+  };
 
-
-const truncateAddress = (address: string) => {
-  if (typeof address !== 'string' || address.length < 10) {
-    return "Invalid Address";
-  }
-  return `${address.slice(0, 6)}...${address.slice(-4)}`;
-};
-
+  const truncateAddress = (address: string) => {
+    if (!address || address.length < 10) {
+      return "Invalid Address";
+    }
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -181,12 +179,10 @@ const truncateAddress = (address: string) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-const simplifyMethodName = (method: string) => {
-  if (!method) return "Unknown Method"; // Handle empty or null method
-  const match = method.match(/^([^(]+)/);
-  return match ? match[1] : method;
-};
-
+  const simplifyMethodName = (method: string) => {
+    const match = method.match(/^([^(]+)/);
+    return match ? match[1] : method;
+  };
 
   const formatAmount = (amount: number | string | undefined): string => {
     if (amount === undefined || amount === null) return 'N/A';
