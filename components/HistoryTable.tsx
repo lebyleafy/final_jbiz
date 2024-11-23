@@ -144,19 +144,25 @@ document.body.removeChild(link);
 };
 
 const formatTimestamp = (timestamp: number): string => {
-const date = new Date(timestamp * 1000);
-const options: Intl.DateTimeFormatOptions = {
-timeZone: 'Asia/Bangkok',
-year: 'numeric',
-month: '2-digit',
-day: '2-digit',
-hour: '2-digit',
-minute: '2-digit',
-second: '2-digit',
-hour12: false
+  if (!timestamp || isNaN(timestamp)) {
+    return 'Invalid Date';
+  }
+
+  const date = new Date(timestamp * 1000);
+  const options: Intl.DateTimeFormatOptions = {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  };
+  
+  return date.toLocaleString('en-GB', options).replace(',', '');
 };
-return date.toLocaleString('en-GB', options).replace(',', '');
-};
+
 
 const handleMethodClick = (method: string) => {
 setSelectedMethod(method === selectedMethod ? null : method);
@@ -401,13 +407,14 @@ Back to Top
 }
 
 const formatAmount = (amount: string) => {
-if (!amount) return '0 ETH';
-const value = parseFloat(amount);
-return `${value.toFixed(6)} ETH`;
+  if (!amount || isNaN(parseFloat(amount))) return '0 ETH';
+  const value = parseFloat(amount);
+  return `${value.toFixed(6)} ETH`;
 };
 
 const formatFee = (fee: string) => {
-if (!fee) return '0';
-const value = parseFloat(fee);
-return value.toFixed(6);
+  if (!fee || isNaN(parseFloat(fee))) return '0';
+  const value = parseFloat(fee);
+  return value.toFixed(6);
 };
+
