@@ -12,7 +12,7 @@ type Transaction = {
   from: string
   to: string
   amount: number | string | undefined
-  timeStamp: number  // Corrected the name to match the property in the API response
+  timestamp: number
   hash?: string
   block?: string
   fee?: string
@@ -34,10 +34,22 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const fetchTransactions = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}`);
+      const response = await fetch(https://backend-self-ten.vercel.app/api/transactions?address=${address});
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
+        data.transactions.forEach((tx: Transaction, index: number) => {
+          console.log(Transaction ${index}:, {
+            hash: tx.hash,
+            method: tx.method,
+            block: tx.block,
+            timestamp: tx.timestamp,
+            from: tx.from,
+            to: tx.to,
+            amount: tx.amount,
+            fee: tx.fee
+          });
+        });
         setTransactions(data.transactions);
         setTotalPages(Math.ceil(data.transactions.length / 50));
       } else {
@@ -81,20 +93,20 @@ export default function HistoryTable({ address }: HistoryTableProps) {
 
     const seconds = Math.floor(diff / 1000);
 
-    if (seconds < 60) return `${seconds} secs ago`;
+    if (seconds < 60) return ${seconds} secs ago;
     const minutes = Math.floor(seconds / 60);
-    if (minutes < 60) return `${minutes} mins ago`;
+    if (minutes < 60) return ${minutes} mins ago;
     const hours = Math.floor(minutes / 60);
-    if (hours < 24) return `${hours} hrs ago`;
+    if (hours < 24) return ${hours} hrs ago;
     const days = Math.floor(hours / 24);
-    return `${days} days ago`;
+    return ${days} days ago;
   };
 
   const truncateAddress = (address: string) => {
     if (!address || address.length < 10) {
       return "Invalid Address";
     }
-    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+    return ${address.slice(0, 6)}...${address.slice(-4)};
   };
 
   const copyToClipboard = async (text: string) => {
@@ -123,7 +135,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
           tx.hash,
           tx.method,
           tx.block,
-          formatTimestamp(tx.timeStamp), // Corrected to use timeStamp here
+          formatTimestamp(tx.timestamp),
           tx.from,
           tx.to,
           formatAmount(tx.amount),
@@ -137,7 +149,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     if (link.download !== undefined) {
       const url = URL.createObjectURL(blob);
       link.setAttribute('href', url);
-      link.setAttribute('download', `${address}_transactions.csv`);
+      link.setAttribute('download', ${address}_transactions.csv);
       link.style.visibility = 'hidden';
       document.body.appendChild(link);
       link.click();
@@ -146,18 +158,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   };
 
   const formatTimestamp = (timestamp: number): string => {
-    if (!timestamp || isNaN(timestamp)) {
-      console.error('Invalid timestamp:', timestamp);
-      return 'Invalid Timestamp';
-    }
-    
     const date = new Date(timestamp * 1000);
-    
-    if (isNaN(date.getTime())) {
-      console.error('Invalid date object:', date);
-      return 'Invalid Date';
-    }
-
     const options: Intl.DateTimeFormatOptions = {
       timeZone: 'Asia/Bangkok',
       year: 'numeric',
@@ -175,6 +176,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     setSelectedMethod(method === selectedMethod ? null : method);
   };
 
+  const scrollToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const simplifyMethodName = (method: string) => {
     const match = method.match(/^([^(]+)/);
     return match ? match[1] : method;
@@ -183,7 +188,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const formatAmount = (amount: number | string | undefined): string => {
     if (amount === undefined || amount === null) return 'N/A';
     const value = typeof amount === 'string' ? parseFloat(amount) : amount;
-    return isNaN(value) ? 'N/A' : `${value.toFixed(6)} ETH`;
+    return isNaN(value) ? 'N/A' : ${value.toFixed(6)} ETH;
   };
 
   const formatFee = (fee: string | undefined): string => {
@@ -253,59 +258,172 @@ export default function HistoryTable({ address }: HistoryTableProps) {
           </div>
         </div>
 
-        <Table className="border-separate">
-          <TableHeader>
-            <TableRow>
-              <TableHead>Method</TableHead>
-              <TableHead>Block</TableHead>
-              <TableHead>Age</TableHead>
-              <TableHead>From</TableHead>
-              <TableHead>To</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Txn Fee</TableHead>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {transactions.map((tx) => (
-              <TableRow key={tx.hash}>
-                <TableCell>
-                  <Button
-                    variant="link"
-                    className="text-[#F5B069]"
-                    onClick={() => handleMethodClick(tx.method || '')}
-                  >
-                    {simplifyMethodName(tx.method || '')}
-                  </Button>
-                </TableCell>
-                <TableCell>{tx.block}</TableCell>
-                <TableCell>{getRelativeTime(tx.timeStamp)}</TableCell>
-                <TableCell>
-                  <div
-                    className="flex items-center gap-1 cursor-pointer"
-                    onClick={() => copyToClipboard(tx.from || '')}
-                  >
-                    <Copy size={14} /> {truncateAddress(tx.from || '')}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div
-                    className="flex items-center gap-1 cursor-pointer"
-                    onClick={() => copyToClipboard(tx.to || '')}
-                  >
-                    <Copy size={14} /> {truncateAddress(tx.to || '')}
-                  </div>
-                </TableCell>
-                <TableCell>{formatAmount(tx.amount)}</TableCell>
-                <TableCell>{formatFee(tx.fee)}</TableCell>
+        <div className="overflow-x-auto">
+          <Table className="w-full border rounded-2xl">
+            <TableHeader>
+              <TableRow className="bg-white">
+                <TableHead className="w-[50px]"></TableHead>
+                <TableHead className="text-black">Transaction Hash</TableHead>
+                <TableHead className="text-black">Method</TableHead>
+                <TableHead className="text-black">Block</TableHead>
+                <TableHead className="text-black">Age</TableHead>
+                <TableHead className="text-black">From</TableHead>
+                <TableHead className="text-black">To</TableHead>
+                <TableHead className="text-black">Amount</TableHead>
+                <TableHead className="text-black">Txn Fee</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center py-4 bg-white text-black">
+                    Loading transactions...
+                  </TableCell>
+                </TableRow>
+              ) : (
+                transactions.map((tx, index) => (
+                  <TableRow key={index} className="bg-white text-black">
+                    <TableCell className="p-0">
+                      <div className="flex items-center justify-center h-full">
+                        <Eye size={16} className="text-gray-400" />
+                      </div>
+                    </TableCell>
+                    <TableCell className="font-medium text-blue-600">
+                      <div className="flex items-center space-x-2">
+                        <Link href={/transaction/${tx.hash}}>
+                          <span className="cursor-pointer hover:underline">
+                            {truncateAddress(tx.hash || '')}
+                          </span>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => copyToClipboard(tx.hash || '')}
+                          className="h-5 w-5 p-0"
+                        >
+                          <Copy size={12} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <button
+                        onClick={() => handleMethodClick(tx.method || 'transfer')}
+                        className={px-3 py-1 rounded-full text-base font-medium w-25 h-10 flex items-center justify-center ${
+                          selectedMethod === tx.method
+                            ? 'bg-purple-100 text-[#F5B069] border-2 border-[#F5B069]'
+                            : 'bg-gray-100 text-gray-800 border border-gray-300'
+                        }}
+                        title={tx.method || 'transfer'}
+                      >
+                        {simplifyMethodName(tx.method || 'transfer')}
+                      </button>
+                    </TableCell>
+                    <TableCell>{tx.block || 'N/A'}</TableCell>
+                    <TableCell>{getRelativeTime(tx.timestamp)}</TableCell>
+                    <TableCell className="text-blue-600">
+                      <div className="flex items-center space-x-2">
+                        <Link href={/address/${tx.from}}>
+                          <span className="cursor-pointer hover:underline">
+                            {truncateAddress(tx.from)}
+                          </span>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => copyToClipboard(tx.from)}
+                          className="h-5 w-5 p-0"
+                        >
+                          <Copy size={12} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-blue-600">
+                      <div className="flex items-center space-x-2">
+                        <Link href={/address/${tx.to}}>
+                          <span className="cursor-pointer hover:underline">
+                            {truncateAddress(tx.to)}
+                          </span>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => copyToClipboard(tx.to)}
+                          className="h-5 w-5 p-0"
+                        >
+                          <Copy size={12} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                    <TableCell>{formatAmount(tx.amount)}</TableCell>
+                    <TableCell>{formatFee(tx.fee)}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        <div className="flex justify-center md:justify-between items-center mt-4 flex-wrap gap-2">
+          <br />
+          <div className="flex items-center space-x-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+            >
+              First
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(currentPage - 1)}
+              disabled={currentPage === 1}
+            >
+              <ChevronLeft size={16} />
+            </Button>
+            <div className="flex items-center justify-center min-w-[120px] h-9 px-3 bg-white text-gray-900 border border-gray-300 rounded-md">
+              Page {currentPage} of {totalPages}
+            </div>
+            <Button
+              variant="outline"
+              size="icon"
+              className="w-9 h-9 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+            >
+              <ChevronRight size={16} />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="px-4 py-2 bg-white text-black border border-gray-300 rounded-md hover:bg-[#F5B069]"
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+            >
+              Last
+            </Button>
+          </div>
+        </div>
+
+        <p className="mt-4 text-sm text-gray-400">
+          A transaction is a cryptographically signed instruction that changes the blockchain state.
+          Block explorers track the details of all transactions in the network.
+        </p>
+
+        <Button
+          id="back-to-top"
+          variant="link"
+          className="mt-4 text-blue-500 hover:text-[#F5B069]"
+          onClick={scrollToTop}
+        >
+          Back to Top
+        </Button>
       </div>
     </div>
   );
 }
-
 
 
