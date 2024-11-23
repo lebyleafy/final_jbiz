@@ -34,7 +34,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const fetchTransactions = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(https://backend-self-ten.vercel.app/api/transactions?address=${address});
+      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}`);
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
