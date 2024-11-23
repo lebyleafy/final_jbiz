@@ -181,10 +181,12 @@ const truncateAddress = (address: string) => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const simplifyMethodName = (method: string) => {
-    const match = method.match(/^([^(]+)/);
-    return match ? match[1] : method;
-  };
+const simplifyMethodName = (method: string) => {
+  if (!method) return "Unknown Method"; // Handle empty or null method
+  const match = method.match(/^([^(]+)/);
+  return match ? match[1] : method;
+};
+
 
   const formatAmount = (amount: number | string | undefined): string => {
     if (amount === undefined || amount === null) return 'N/A';
