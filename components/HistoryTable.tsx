@@ -38,18 +38,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
-        data.transactions.forEach((tx: Transaction, index: number) => {
-          console.log(`Transaction ${index}:`, {
-            hash: tx.hash,
-            method: tx.method,
-            block: tx.block,
-            timeStamp: tx.timeStamp,
-            from: tx.from,
-            to: tx.to,
-            amount: tx.amount,
-            fee: tx.fee
-          });
-        });
         setTransactions(data.transactions);
         setTotalPages(Math.ceil(data.transactions.length / 50));
       } else {
@@ -158,7 +146,18 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   };
 
   const formatTimestamp = (timestamp: number): string => {
+    if (!timestamp || isNaN(timestamp)) {
+      console.error('Invalid timestamp:', timestamp);
+      return 'Invalid Timestamp';
+    }
+    
     const date = new Date(timestamp * 1000);
+    
+    if (isNaN(date.getTime())) {
+      console.error('Invalid date object:', date);
+      return 'Invalid Date';
+    }
+
     const options: Intl.DateTimeFormatOptions = {
       timeZone: 'Asia/Bangkok',
       year: 'numeric',
@@ -175,10 +174,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const handleMethodClick = (method: string) => {
     setSelectedMethod(method === selectedMethod ? null : method);
   };
-
-  const scrollToTop = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
 
   const simplifyMethodName = (method: string) => {
     const match = method.match(/^([^(]+)/);
@@ -284,7 +279,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
                   </Button>
                 </TableCell>
                 <TableCell>{tx.block}</TableCell>
-                <TableCell>{formatTimestamp(tx.timeStamp)}</TableCell>
+                <TableCell>{getRelativeTime(tx.timeStamp)}</TableCell>
                 <TableCell>
                   <div
                     className="flex items-center gap-1 cursor-pointer"
@@ -311,5 +306,6 @@ export default function HistoryTable({ address }: HistoryTableProps) {
     </div>
   );
 }
+
 
 
