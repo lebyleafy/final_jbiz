@@ -30,12 +30,10 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const [isMobile, setIsMobile] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchTransactions = useCallback(async () => {
+  const fetchTransactions = useCallback(async (retries = 3) => {
     try {
       setIsLoading(true);
-      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}`, {
-  timeout: 10000,  // Increase timeout duration (10 seconds)
-});
+      const response = await fetch(`https://backend-self-ten.vercel.app/api/transactions?address=${address}`);
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
