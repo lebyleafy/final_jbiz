@@ -33,7 +33,7 @@ export default function HistoryTable({ address }: HistoryTableProps) {
   const fetchTransactions = useCallback(async () => {
     try {
       setIsLoading(true);
-      const response = await fetch(`/api/transactions?address=${address}&page=${currentPage}&limit=50`);
+      const response = await fetch(`https://backend-git-main-lebys-projects.vercel.app/api/transactions?address=${address}&page=${currentPage}&limit=50`);
       const data = await response.json();
       if (data.success) {
         console.log('Raw transaction data:', data.transactions);
